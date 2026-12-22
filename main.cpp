@@ -70,10 +70,6 @@ class PyMessageDispatcher : MessageDispatcher {
 public:
     using MessageDispatcher::MessageDispatcher;
 
-    ErrorCodes_t initialize(std::string fwPath) override {
-        PYBIND11_OVERRIDE_PURE(ErrorCodes_t, MessageDispatcher, initialize, fwPath);
-    }
-    WRAP_0_ARGS_PURE(void, deinitialize)
     ErrorCodes_t disconnectDevice(bool overheatFlag = false) override {
         PARTIAL_WRAP_N_ARGS_RET_ERROR_CODES(disconnectDevice, overheatFlag)
     }
@@ -295,8 +291,8 @@ public:
     ErrorCodes_t setStateArrayStructure(int numberOfStates, int initialState, Measurement_t reactionTime) override {
         PARTIAL_WRAP_N_ARGS_RET_ERROR_CODES(setStateArrayStructure, numberOfStates, initialState, reactionTime)
     }
-    ErrorCodes_t setSateArrayState(int stateIdx, Measurement_t voltage, bool timeoutStateFlag, Measurement_t timeout, int timeoutState, Measurement_t minTriggerValue, Measurement_t maxTriggerValue, int triggerState, bool triggerFlag, bool deltaFlag) override {
-        PARTIAL_WRAP_N_ARGS_RET_ERROR_CODES(setSateArrayState, stateIdx, voltage, timeoutStateFlag, timeout, timeoutState, minTriggerValue, maxTriggerValue, triggerState, triggerFlag, deltaFlag)
+    ErrorCodes_t setStateArrayState(int stateIdx, Measurement_t voltage, bool timeoutStateFlag, Measurement_t timeout, int timeoutState, Measurement_t minTriggerValue, Measurement_t maxTriggerValue, int triggerState, bool triggerFlag, bool deltaFlag) override {
+        PARTIAL_WRAP_N_ARGS_RET_ERROR_CODES(setStateArrayState, stateIdx, voltage, timeoutStateFlag, timeout, timeoutState, minTriggerValue, maxTriggerValue, triggerState, triggerFlag, deltaFlag)
     }
     ErrorCodes_t setStateArrayEnabled(int chIdx, bool enabledFlag) override {
         PARTIAL_WRAP_N_ARGS_RET_ERROR_CODES(setStateArrayEnabled, chIdx, enabledFlag)
@@ -451,6 +447,9 @@ protected:
     WRAP_0_ARGS_PURE(void, deinitializeMemory)
     WRAP_0_ARGS(void, deinitializeVariables)
     WRAP_0_ARGS_PURE(void, joinCommunicationThreads)
+    WRAP_0_ARGS_PURE(void, handleCommunicationWithDevice)
+    WRAP_0_ARGS_PURE(uint32_t, readDataFromDevice)
+    WRAP_0_ARGS_PURE(void, parseDataFromDevice)
     WRAP_0_ARGS(void, initializeCalibration)
     WRAP_0_ARGS(void, deinitializeCalibration)
     WRAP_0_ARGS(void, initializeLiquidJunction)
@@ -647,7 +646,8 @@ PYBIND11_MODULE(cl384_python_wrapper, m) {
         .def("setAdcFilter",  &MessageDispatcher::setAdcFilter)
         .def("setSamplingRate",  &MessageDispatcher::setSamplingRate)
         .def("setDownsamplingRatio",  &MessageDispatcher::setDownsamplingRatio)
-        .def("setRawDataFilter",  &MessageDispatcher::setRawDataFilter)
+        .def("setRawDataFilter",  py::overload_cast<Measurement_t, bool, bool>(&MessageDispatcher::setRawDataFilter))
+        .def("setRawDataFilter",  py::overload_cast<Measurement_t, bool, uint16_t, bool>(&MessageDispatcher::setRawDataFilter))
         .def("setDebugBit",  &MessageDispatcher::setDebugBit)
         .def("setDebugWord",  &MessageDispatcher::setDebugWord)
         .def("turnVoltageReaderOn",  &MessageDispatcher::turnVoltageReaderOn)
@@ -663,7 +663,7 @@ PYBIND11_MODULE(cl384_python_wrapper, m) {
         .def("setCurrentProtocolRamp",  &MessageDispatcher::setCurrentProtocolRamp, py::arg(), py::arg(), py::arg(), py::arg(), py::arg(), py::arg(), py::arg(), py::arg(), py::arg(), py::arg(), py::arg() = false, py::arg() = std::vector <uint16_t> ())
         .def("setCurrentProtocolSin",  &MessageDispatcher::setCurrentProtocolSin, py::arg(), py::arg(), py::arg(), py::arg(), py::arg(), py::arg(), py::arg(), py::arg(), py::arg(), py::arg(), py::arg() = false, py::arg() = std::vector <uint16_t> ())
         .def("setStateArrayStructure",  &MessageDispatcher::setStateArrayStructure)
-        .def("setSateArrayState",  &MessageDispatcher::setSateArrayState)
+        .def("setSateArrayState",  &MessageDispatcher::setStateArrayState) // misspelled name kept for existing scripts
         .def("setStateArrayEnabled",  &MessageDispatcher::setStateArrayEnabled)
         .def("enableCompensation",  &MessageDispatcher::enableCompensation)
         .def("enableVcCompensations",  &MessageDispatcher::enableVcCompensations)
