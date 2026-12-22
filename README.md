@@ -91,10 +91,6 @@ Currently the Python wrapper of the e384commlib only works on Windows systems.
 - Python **3.11.7**
 - custom dlls:
     - You can download them from the release section of this page
-- EMCR:
-    - To correctly use these wrappers it is recommended to install EMCR in order to install the redistributables needed by the code
-
-> :warning: **The dlls must be used only with Python version 3.11.7**
 
 This is the official python version supported, compatibility with other python versions is not guaranteed.
 
